@@ -1,0 +1,20 @@
+**/target/
+/dist
+*.log
+crates/*/Cargo.lock
+__pycache__/
+*.pyc
+
+# Local agent memory & machine-local rules (public AGENTS.md & .agents/rules/*.md stay tracked)
+.projectmem/
+*.local.md
+
+# Local session & runtime data
+session.json
+*.db
+*.sqlite*
+.env
+.env.*
+
+# ffmpeg kèm bộ cài Windows (tải từ github.com/GyanD/codexffmpeg, bản 9.1 full_build-shared)
+/packaging/windows/ffmpeg/

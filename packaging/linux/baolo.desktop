@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=BaoLo
+GenericName=Zalo Messaging Client
+Comment=Lightweight native Rust desktop client for Zalo
+Exec=baolo %U
+Icon=baolo
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=zalo;baolo;chat;messaging;call;
+StartupNotify=true
+StartupWMClass=baolo
+X-GNOME-UsesNotifications=true

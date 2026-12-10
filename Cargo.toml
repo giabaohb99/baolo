@@ -1,0 +1,109 @@
+[workspace]
+members = [
+    "crates/zalo-core",
+    "crates/zalo-app",
+    "crates/zalo-media",
+]
+
+[package]
+name = "baolo"
+version = "1.0.0"
+edition = "2021"
+description = "BaoLo - native desktop client for Zalo"
+license = "GPL-3.0-only"
+authors = ["Zalux Contributors", "BaoLo Contributors"]
+repository = "https://github.com/giabaohb99/baolo"
+
+[dependencies]
+mimalloc = { version = "0.1", default-features = false }
+gpui = { package = "gpui-pre", version = "=0.3.16" }
+gpui-component = { version = "0.13.0", default-features = false, features = ["gpui-pre"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = ["default-tls"] }
+ring = "0.17"
+sha2 = "0.10"
+semver = "1"
+time = { version = "0.3", features = ["local-offset", "formatting", "macros"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+zalo-core = { path = "crates/zalo-core" }
+zalo-app = { path = "crates/zalo-app" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+futures-lite = "2"
+arboard = "3"
+open = "5"
+smallvec = "1"
+anyhow = "1"
+cpal = "0.18"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16", features = ["wayland", "x11"] }
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
+notify-rust = { version = "4.19.0", default-features = false, features = ["z"] }
+zbus = { version = "6", default-features = false, features = ["proxy", "default-rt"] }
+ksni = { version = "0.3", default-features = false, features = ["tokio"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16" }
+rfd = "0.17"
+notify-rust = "4.19.0"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+embed-resource = "3.0"
+
+[package.metadata.deb]
+name = "baolo"
+maintainer = "BaoLo Contributors"
+section = "net"
+priority = "optional"
+depends = "$auto, libvulkan1, libwayland-client0, libxkbcommon0"
+recommends = "ffmpeg"
+extended-description = """\
+BaoLo is a native GPU-accelerated Rust desktop client for Zalo built with GPUI, \
+supporting smooth native rendering, 1-1 & group audio/video calls, sync-v2 history, \
+ZStyle/RTF messages, interactive polls, and floating incoming call alerts."""
+assets = [
+    ["target/release/baolo", "usr/bin/baolo", "755"],
+    ["packaging/linux/baolo.desktop", "usr/share/applications/baolo.desktop", "644"],
+    ["packaging/linux/io.baolo.Baolo.metainfo.xml", "usr/share/metainfo/io.baolo.Baolo.metainfo.xml", "644"],
+    ["assets/baolo.png", "usr/share/icons/hicolor/256x256/apps/baolo.png", "644"],
+]
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/baolo", dest = "/usr/bin/baolo", mode = "755" },
+    { source = "packaging/linux/baolo.desktop", dest = "/usr/share/applications/baolo.desktop", mode = "644" },
+    { source = "packaging/linux/io.baolo.Baolo.metainfo.xml", dest = "/usr/share/metainfo/io.baolo.Baolo.metainfo.xml", mode = "644" },
+    { source = "assets/baolo.png", dest = "/usr/share/icons/hicolor/256x256/apps/baolo.png", mode = "644" },
+]
+
+[package.metadata.generate-rpm.requires]
+vulkan-loader = "*"
+libxkbcommon = "*"
+
+[package.metadata.generate-rpm.recommends]
+ffmpeg-free = "*"
+
+[profile.dev]
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+strip = true
+opt-level = 3
+lto = "thin"
+codegen-units = 1
