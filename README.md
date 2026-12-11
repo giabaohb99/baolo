@@ -41,6 +41,17 @@ Lối tắt đó chỉ là `baolo.exe --profile 2`. BaoLo nhận `--profile 2` v
 - Tin nhắn và phiên đăng nhập chỉ lưu trên máy bạn, ở `%APPDATA%\me.zalo.lite.unofficial`.
 - Cơ sở dữ liệu được mã hóa bằng SQLCipher; khóa nằm trong Windows Credential Manager.
 - BaoLo chỉ kết nối tới máy chủ của Zalo. Không có máy chủ nào của mình ở giữa, và app không tự cập nhật.
+- Ngoại lệ duy nhất là trợ lý AI (mục dưới), mặc định tắt. Khi bạn tự bật, nội dung liên quan tới câu hỏi được gửi tới nhà cung cấp AI bạn chọn.
+
+## Trợ lý AI (tùy chọn)
+
+Bấm nút ✨ ở thanh bên trái để hỏi bằng lời, ví dụ "tìm tin nhắn nói về báo giá tháng này" hay "hôm nay nhóm công việc bàn gì". Trợ lý tự tìm và đọc dữ liệu trên máy rồi trả lời, kèm hội thoại, người gửi và thời gian để bạn kiểm tra lại.
+
+- **Mặc định tắt.** Bạn tự nhập khóa API của Claude, ChatGPT (OpenAI) hoặc Gemini và tự đồng ý trước khi dùng. Khóa nằm trong kho khóa của hệ điều hành, không ghi ra tệp.
+- **Dữ liệu gửi đi:** chỉ những tin nhắn và tệp mà trợ lý đọc để trả lời câu hỏi, kể cả tin người khác gửi cho bạn. Hội thoại ẩn bằng mã PIN không bao giờ được đưa cho AI.
+- **Chỉ đọc:** trợ lý không gửi tin, không sửa, không xóa gì.
+- **Claude có bốn mức:** Nhanh (Haiku 5.5), Thường (Sonnet 5.5), Khó (Opus 5.5), hoặc Tự động để app tự xếp mức theo câu hỏi. Chi phí tính vào tài khoản API của bạn.
+- **Giới hạn:** mới đọc được tệp văn bản thuần (txt, csv, json…), chưa đọc Word, Excel, PDF hay ảnh. Với ChatGPT và Gemini bạn tự nhập tên mô hình.
 
 ## Ảnh cũ
 
@@ -82,7 +93,9 @@ BaoLo là bản fork của [Zalux](https://github.com/todo-laterx/zalux-r) do nh
 - cho bôi đen sao chép cả những dòng có emoji ở đầu hoặc cuối;
 - chạy song song hai tài khoản bằng hồ sơ thứ hai;
 - thông báo Windows mang tên BaoLo, âm báo mặc định tắt;
-- kèm ffmpeg trong bộ cài Windows.
+- kèm ffmpeg trong bộ cài Windows;
+- nút thả cảm xúc nhanh mặc định là tim;
+- thêm trợ lý AI tùy chọn dùng khóa API của chính người dùng.
 
 Mã nguồn phát hành theo giấy phép **GNU GPL v3.0** ([LICENSE](LICENSE)), giống bản gốc. Bạn được xem, sửa và phân phối lại, miễn là giữ mã nguồn mở theo cùng giấy phép. Bộ cài kèm ffmpeg bản của gyan.dev, cũng theo GPL v3.
 

@@ -155,6 +155,8 @@ pub struct AppStore {
     /// Trạng thái kiểm tra / tải / áp dụng cập nhật tự động.
     pub update_state: crate::system::updater::UpdateState,
     pub sync_open: bool,
+    /// Khung "Hỏi AI" đang mở.
+    pub ai_open: bool,
     pub storage_modal_open: bool,
     /// Mở modal Quản lý tương tác (`Some(0)` = Bạn bè, `Some(1)` = Nhóm).
     pub contact_manager_open: Option<usize>,
@@ -376,6 +378,7 @@ impl AppStore {
             settings_target_tab: None,
             update_state: crate::system::updater::UpdateState::default(),
             sync_open: false,
+            ai_open: false,
             storage_modal_open: false,
             contact_manager_open: None,
             sync_msg: String::new(),
@@ -843,6 +846,7 @@ impl AppStore {
         self.msg_preview_modal = None;
         self.settings_open = false;
         self.sync_open = false;
+        self.ai_open = false;
         self.storage_modal_open = false;
         self.contact_manager_open = None;
         self.logout_confirm = false;

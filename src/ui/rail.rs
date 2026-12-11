@@ -524,6 +524,30 @@ pub fn render_rail(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App)
             },
         )
     };
+    let st_ai = store.clone();
+    let ai_tooltip: SharedString = t(lang, "Hỏi AI", "Ask AI").into();
+    let ai_hover_bg = pal.rail_hover;
+    let btn_ai = div()
+        .id("rail-btn-ai")
+        .size(px(42.0))
+        .rounded(px(11.0))
+        .flex()
+        .items_center()
+        .justify_center()
+        .flex_shrink_0()
+        .cursor_pointer()
+        .hover(move |s| s.bg(ai_hover_bg))
+        .tooltip(move |window, cx| Tooltip::new(ai_tooltip.clone()).build(window, cx))
+        .on_click(move |_, _, cx| {
+            cx.stop_propagation();
+            st_ai.update(cx, |s, cx| {
+                s.close_popovers();
+                s.ai_open = true;
+                cx.notify();
+            });
+        })
+        .child(icon(IconKind::Sparkles, 19.0, pal.rail_fg));
+
     let mut btn_settings = div()
         .id("rail-btn-settings")
         .relative()
@@ -596,6 +620,7 @@ pub fn render_rail(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App)
         .child(tab_notifs)
         .child(tab_trash)
         .child(div().flex_1())
+        .child(btn_ai)
         .child(btn_settings)
         .into_any_element()
 }

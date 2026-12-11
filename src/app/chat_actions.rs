@@ -2655,19 +2655,10 @@ pub fn spam_quick_reaction(store: Entity<AppStore>, idx: usize, cx: &mut App) {
     react_to(store, idx, &code, cx);
 }
 
-/// Chọn cảm xúc từ popup: vừa thả +1 cảm xúc đó, vừa đặt làm mặc định và lưu bền.
+/// Chọn cảm xúc từ popup: chỉ thả +1 cảm xúc đó. KHÔNG đổi cảm xúc mặc định của nút thả nhanh —
+/// mặc định luôn là tim trừ khi người dùng chủ động đặt lại trong trình tuỳ chỉnh
+/// (`set_quick_react_default_only`), để bấm nhầm nút thả nhanh không gửi mặt cười lạc ngữ cảnh.
 pub fn pick_reaction(store: Entity<AppStore>, idx: usize, code: &str, cx: &mut App) {
-    let trimmed = code.trim();
-    if !trimmed.is_empty() {
-        let updated = system::window_state::update_settings(&json!({
-            "quick_react_default": trimmed,
-        }));
-        store.update(cx, |s, cx| {
-            s.quick_react_code = trimmed.to_string();
-            s.shell_settings = updated;
-            cx.notify();
-        });
-    }
     react_to(store, idx, code, cx);
 }
 

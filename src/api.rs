@@ -2594,6 +2594,20 @@ pub fn history_instant(tid: &str) -> Result<Vec<Message>, String> {
     Ok(out)
 }
 
+/// Đọc một khoảng lịch sử từ SQLite cục bộ (không gọi mạng, không đụng RAM cache), cũ → mới.
+/// Dùng cho trợ lý AI đọc hội thoại theo mốc thời gian.
+pub fn history_range(
+    tid: &str,
+    before_ts: Option<i64>,
+    after_ts: Option<i64>,
+    limit: u32,
+) -> Result<Vec<Message>, String> {
+    let vals = core().history_local(tid, before_ts, after_ts, limit)?;
+    let mut out: Vec<Message> = vals.iter().map(message_from_row).collect();
+    out.sort_by_key(|m| m.ts);
+    Ok(out)
+}
+
 /// Đọc lại SQLite cục bộ bỏ qua RAM cache (dùng sau khi có tin realtime/reaction/sync).
 pub fn history_local_fresh(tid: &str) -> Result<Vec<Message>, String> {
     let vals = core().history_local(tid, None, None, INITIAL_HISTORY_LIMIT)?;

@@ -1,6 +1,7 @@
 //! Root GPUI Shell và điều phối toàn bộ giao diện BaoLo (3-pane + Login + Overlays + Cửa sổ cuộc gọi).
 
 pub mod active_call_window;
+pub mod ai_panel;
 pub mod bubbles;
 pub mod call;
 pub mod call_window;
@@ -64,6 +65,7 @@ pub struct RootShell {
     profile_modal: Entity<profile::ProfileModalView>,
     settings_modal: Entity<settings::SettingsModalView>,
     storage_modal: Entity<storage_modal::StorageModalView>,
+    ai_panel: Entity<ai_panel::AiPanelView>,
     contact_manager: Entity<contact_manager::ContactManagerModalView>,
     lightbox: Entity<lightbox::LightboxView>,
     modals: Entity<modals::GlobalModalsView>,
@@ -105,6 +107,7 @@ impl RootShell {
             cx.new(|cx| settings::SettingsModalView::new(store.clone(), window, cx));
         let storage_modal =
             cx.new(|cx| storage_modal::StorageModalView::new(store.clone(), window, cx));
+        let ai_panel = cx.new(|cx| ai_panel::AiPanelView::new(store.clone(), window, cx));
         let contact_manager =
             cx.new(|cx| contact_manager::ContactManagerModalView::new(store.clone(), window, cx));
         let lightbox = cx.new(|cx| lightbox::LightboxView::new(store.clone(), cx));
@@ -221,6 +224,7 @@ impl RootShell {
             profile_modal,
             settings_modal,
             storage_modal,
+            ai_panel,
             contact_manager,
             lightbox,
             modals,
@@ -267,6 +271,7 @@ impl RootShell {
                     || s.settings_open
                     || s.sync_open
                     || s.storage_modal_open
+                    || s.ai_open
                     || s.contact_manager_open.is_some()
                     || s.profile_modal_open
                     || s.person_card.is_some()
@@ -798,6 +803,11 @@ impl Render for RootShell {
             root = root.child(
                 gpui::deferred(storage_modal::render_storage_modal(&self.storage_modal))
                     .with_priority(35),
+            );
+        }
+        if self.store.read(cx).ai_open {
+            root = root.child(
+                gpui::deferred(ai_panel::render_ai_panel(&self.ai_panel)).with_priority(35),
             );
         }
         if contact_manager_open {
