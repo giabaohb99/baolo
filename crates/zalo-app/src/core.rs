@@ -665,7 +665,59 @@ pub fn data_dir_from(
                 .map(|h| h.join(".local").join("share"))
         })
         .ok_or_else(|| "không xác định được XDG_DATA_HOME/HOME".to_string())?;
-    Ok(base.join("me.zalo.lite.unofficial"))
+    Ok(base.join(data_dir_name()))
+}
+
+/// Tên gốc của thư mục dữ liệu và của mục khoá trong OS Keyring.
+const APP_ID: &str = "me.zalo.lite.unofficial";
+
+/// Chọn hồ sơ phụ từ danh sách tham số dòng lệnh: `--profile 2` hoặc `--profile=2`.
+/// Chỉ nhận `2` và `3` — đủ cho vài tài khoản của chính người dùng (ví dụ cá nhân + công việc),
+/// không mở đường cho việc chạy hàng loạt tài khoản.
+pub fn profile_from_args<I, S>(args: I) -> Option<&'static str>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    let mut it = args.into_iter();
+    while let Some(a) = it.next() {
+        let a = a.as_ref();
+        let val = if a == "--profile" {
+            it.next().map(|v| v.as_ref().to_string())
+        } else {
+            a.strip_prefix("--profile=").map(str::to_string)
+        };
+        match val.as_deref().map(str::trim) {
+            Some("2") => return Some("2"),
+            Some("3") => return Some("3"),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Hồ sơ phụ của tiến trình hiện tại (`None` = hồ sơ chính). Mỗi hồ sơ có thư mục dữ liệu, cơ sở
+/// dữ liệu và khoá bảo mật riêng, nên 2 cửa sổ có thể đăng nhập 2 tài khoản và chạy song song.
+pub fn active_profile() -> Option<&'static str> {
+    static P: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
+    *P.get_or_init(|| profile_from_args(std::env::args().skip(1)))
+}
+
+fn suffixed(base: &str, profile: Option<&str>) -> String {
+    match profile {
+        Some(p) => format!("{base}-{p}"),
+        None => base.to_string(),
+    }
+}
+
+/// Tên thư mục dữ liệu của hồ sơ hiện tại (`me.zalo.lite.unofficial` hoặc `…-2`, `…-3`).
+pub fn data_dir_name() -> String {
+    suffixed(APP_ID, active_profile())
+}
+
+/// Tên dịch vụ trong OS Keyring của hồ sơ hiện tại (tách riêng phiên đăng nhập và khoá chủ).
+pub fn keyring_service() -> String {
+    suffixed(APP_ID, active_profile())
 }
 
 pub fn default_data_dir() -> Result<PathBuf, String> {
@@ -676,7 +728,7 @@ pub fn default_data_dir() -> Result<PathBuf, String> {
             .map(PathBuf::from)
             .filter(|p| !p.as_os_str().is_empty())
         {
-            return Ok(p.join("me.zalo.lite.unofficial"));
+            return Ok(p.join(data_dir_name()));
         }
         if let Some(h) = std::env::var_os("USERPROFILE")
             .map(PathBuf::from)
@@ -685,7 +737,7 @@ pub fn default_data_dir() -> Result<PathBuf, String> {
             return Ok(h
                 .join("AppData")
                 .join("Roaming")
-                .join("me.zalo.lite.unofficial"));
+                .join(data_dir_name()));
         }
     }
     #[cfg(target_os = "macos")]
@@ -697,7 +749,7 @@ pub fn default_data_dir() -> Result<PathBuf, String> {
             return Ok(h
                 .join("Library")
                 .join("Application Support")
-                .join("me.zalo.lite.unofficial"));
+                .join(data_dir_name()));
         }
     }
     let xdg = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from);
@@ -952,5 +1004,28 @@ mod tests {
             "session.json phải nằm cùng data dir"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod profile_tests {
+    use super::{profile_from_args, suffixed};
+
+    #[test]
+    fn profile_flag_accepts_only_2_and_3() {
+        assert_eq!(profile_from_args(["--profile", "2"]), Some("2"));
+        assert_eq!(profile_from_args(["--headless", "--profile=3"]), Some("3"));
+        assert_eq!(profile_from_args(Vec::<String>::new()), None);
+        assert_eq!(profile_from_args(["--profile"]), None);
+        // Không nhận tên tuỳ ý: tránh ghép ra đường dẫn lạ và tránh chạy hàng loạt hồ sơ.
+        assert_eq!(profile_from_args(["--profile", "9"]), None);
+        assert_eq!(profile_from_args(["--profile", "../x"]), None);
+        assert_eq!(profile_from_args(["--profile=1"]), None);
+    }
+
+    #[test]
+    fn main_profile_keeps_original_names() {
+        assert_eq!(suffixed("me.zalo.lite.unofficial", None), "me.zalo.lite.unofficial");
+        assert_eq!(suffixed("me.zalo.lite.unofficial", Some("2")), "me.zalo.lite.unofficial-2");
     }
 }

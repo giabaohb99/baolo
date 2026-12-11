@@ -1,9 +1,9 @@
-; Inno Setup 6 installer script for BaoLo (Windows x64 user-level install — zero UAC required)
+﻿; Inno Setup 6 installer script for BaoLo (Windows x64 user-level install — zero UAC required)
 ; Installed into %LOCALAPPDATA%\Programs\Baolo so the built-in Rust auto-updater can swap binaries
 ; seamlessly without Administrator elevation prompts.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 [Setup]
@@ -48,6 +48,8 @@ Source: "ffmpeg\*"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\BaoLo"; Filename: "{app}\baolo.exe"; IconFilename: "{app}\baolo.ico"
+; Hồ sơ thứ hai: dữ liệu và phiên đăng nhập riêng, chạy song song với hồ sơ chính.
+Name: "{autoprograms}\BaoLo (tài khoản 2)"; Filename: "{app}\baolo.exe"; Parameters: "--profile 2"; IconFilename: "{app}\baolo.ico"
 Name: "{autodesktop}\BaoLo"; Filename: "{app}\baolo.exe"; IconFilename: "{app}\baolo.ico"; Tasks: desktopicon
 
 [Run]

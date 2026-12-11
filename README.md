@@ -28,6 +28,13 @@ Hiện mình chỉ build sẵn cho Windows. Mã nguồn chạy được trên Li
 - Tìm kiếm tin nhắn ngay trên máy, không cần mạng.
 - Tùy chọn riêng tư: không gửi trạng thái đang soạn tin, đã nhận, đã xem; giữ lại tin nhắn đã thu hồi; ẩn hội thoại bằng mã PIN.
 - Giao diện sáng, tối, hoặc theo hệ thống.
+- Thông báo tin mới hiện popup và mặc định không kêu; bật âm báo trong Thiết lập → Âm thanh nếu muốn.
+
+## Dùng hai tài khoản cùng lúc
+
+Nếu bạn có hai tài khoản Zalo, ví dụ một cá nhân và một công việc, bấm vào ảnh đại diện của bạn rồi chọn **Mở tài khoản 2** (hoặc mở **BaoLo (tài khoản 2)** trong Start Menu), sau đó quét QR bằng tài khoản thứ hai. Hai cửa sổ chạy song song và cùng nhận tin; dữ liệu và phiên đăng nhập của mỗi tài khoản nằm riêng.
+
+Lối tắt đó chỉ là `baolo.exe --profile 2`. BaoLo nhận `--profile 2` và `--profile 3`, không hơn.
 
 ## Dữ liệu của bạn
 
@@ -72,6 +79,9 @@ BaoLo là bản fork của [Zalux](https://github.com/todo-laterx/zalux-r) do nh
 - báo lỗi rõ ràng khi ảnh không tải được, thay vì hiện "đang tải" mãi;
 - cho bấm ra vùng trống để đóng trình xem ảnh;
 - lấy lại ảnh cũ từ dữ liệu Zalo PC trên máy;
+- cho bôi đen sao chép cả những dòng có emoji ở đầu hoặc cuối;
+- chạy song song hai tài khoản bằng hồ sơ thứ hai;
+- thông báo Windows mang tên BaoLo, âm báo mặc định tắt;
 - kèm ffmpeg trong bộ cài Windows.
 
 Mã nguồn phát hành theo giấy phép **GNU GPL v3.0** ([LICENSE](LICENSE)), giống bản gốc. Bạn được xem, sửa và phân phối lại, miễn là giữ mã nguồn mở theo cùng giấy phép. Bộ cài kèm ffmpeg bản của gyan.dev, cũng theo GPL v3.

@@ -26,8 +26,6 @@ use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
 #[cfg(not(test))]
-const KEYRING_SERVICE: &str = "me.zalo.lite.unofficial";
-#[cfg(not(test))]
 const MASTER_KEY_USER: &str = "master_key_v1";
 const HKDF_SALT: &[u8] = b"baolo-vault-v1";
 const ARGON2_PREFIX: &str = "argon2id$";
@@ -139,7 +137,7 @@ pub fn try_load_or_create_master_key() -> Result<[u8; 32], String> {
             }
         }
         let entry =
-            keyring::Entry::new(KEYRING_SERVICE, MASTER_KEY_USER).map_err(|e| e.to_string())?;
+            keyring::Entry::new(&crate::core::keyring_service(), MASTER_KEY_USER).map_err(|e| e.to_string())?;
         let key = load_or_create_master_key_with(
             || match entry.get_password() {
                 Ok(hex) => Ok(Some(hex)),

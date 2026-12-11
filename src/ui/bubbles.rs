@@ -6010,6 +6010,37 @@ fn push_inline_parts_into_row(
     row
 }
 
+/// Tách dòng dạng `[emoji…] chữ [emoji…]` thành `(emoji đầu, chữ, emoji cuối)`.
+/// Trả `None` khi có emoji xen giữa hai đoạn chữ (không thể gom chữ thành 1 khối bôi đen liền mạch).
+fn split_edge_emoji(parts: &[api::EmojiPart]) -> Option<(Vec<String>, String, Vec<String>)> {
+    let mut lead = Vec::new();
+    let mut trail = Vec::new();
+    let mut text: Option<String> = None;
+    for part in parts {
+        match part {
+            api::EmojiPart::Emoji { pos } => {
+                if text.is_some() {
+                    trail.push(pos.clone());
+                } else {
+                    lead.push(pos.clone());
+                }
+            }
+            api::EmojiPart::Text(t) => {
+                if t.trim().is_empty() {
+                    continue;
+                }
+                // Đã có emoji sau đoạn chữ đầu mà lại gặp chữ nữa → emoji nằm giữa câu.
+                if text.is_some() {
+                    return None;
+                }
+                text = Some(t.trim().to_string());
+            }
+        }
+    }
+    let text = text?;
+    (!lead.is_empty() || !trail.is_empty()).then_some((lead, text, trail))
+}
+
 /// Dựng văn bản tin nhắn với sprite emoji Zalo bất đồng bộ (`request_emoji_for_store`)
 /// + tự phóng to 38px cho tin chỉ gồm 1..=3 emoji + liên kết URL tự xuống dòng + bôi đen chọn copy.
 fn render_bubble_rich_text(
@@ -6064,6 +6095,34 @@ fn render_bubble_rich_text(
                 line_id, line, font_px, max_inner_w, line_h, color,
             ));
             continue;
+        }
+
+        // Emoji chỉ nằm ở đầu/cuối dòng (kiểu "nghỉ ngơi nha anh 😭"): phần chữ vẫn bôi đen copy được,
+        // emoji vẽ sprite hai bên. Emoji xen giữa câu hoặc dòng có link vẫn đi nhánh flex_wrap bên dưới.
+        if !has_url {
+            if let Some((lead, text_run, trail)) = split_edge_emoji(&emoji_parts) {
+                let mut row = div()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .w_full()
+                    .max_w_full()
+                    .min_w(px(0.0))
+                    .gap(px(2.0));
+                for pos in &lead {
+                    row = row.child(render_async_emoji_sprite(store, pos, emoji_px, pal, cx));
+                }
+                let line_id =
+                    ElementId::Name(SharedString::from(format!("bub-sel-{seed:x}-{line_idx}")));
+                row = row.child(render_selectable_plain_line(
+                    line_id, &text_run, font_px, max_inner_w, line_h, color,
+                ));
+                for pos in &trail {
+                    row = row.child(render_async_emoji_sprite(store, pos, emoji_px, pal, cx));
+                }
+                col = col.child(row);
+                continue;
+            }
         }
 
         let row = div()
@@ -6347,6 +6406,36 @@ fn render_mention_rich_text(
     }
 
     col.into_any_element()
+}
+
+#[cfg(test)]
+mod edge_emoji_tests {
+    use super::split_edge_emoji;
+    use crate::api::EmojiPart::{Emoji, Text};
+
+    fn e(p: &str) -> crate::api::EmojiPart {
+        Emoji { pos: p.to_string() }
+    }
+
+    #[test]
+    fn trailing_and_leading_emoji_keep_text_selectable() {
+        let got = split_edge_emoji(&[Text("nghỉ ngơi nha anh ".into()), e("a")]).unwrap();
+        assert_eq!(got, (vec![], "nghỉ ngơi nha anh".to_string(), vec!["a".to_string()]));
+
+        let got = split_edge_emoji(&[e("a"), Text(" ".into()), e("b"), Text(" chào".into())]).unwrap();
+        assert_eq!(got, (vec!["a".to_string(), "b".to_string()], "chào".to_string(), vec![]));
+
+        let got = split_edge_emoji(&[e("a"), Text("ok".into()), e("b"), Text(" ".into()), e("c")]).unwrap();
+        assert_eq!(got.0.len(), 1);
+        assert_eq!(got.2.len(), 2);
+    }
+
+    #[test]
+    fn emoji_between_words_or_no_text_is_rejected() {
+        assert!(split_edge_emoji(&[Text("a ".into()), e("x"), Text(" b".into())]).is_none());
+        assert!(split_edge_emoji(&[e("x"), e("y")]).is_none());
+        assert!(split_edge_emoji(&[Text("chỉ có chữ".into())]).is_none());
+    }
 }
 
 #[cfg(test)]

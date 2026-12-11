@@ -395,6 +395,15 @@ pub fn notify_incoming(msg: IncomingMessage) {
         };
         st.decide(&cfg, focused, &msg, now)
     };
+    // Ghi lý do (không ghi nội dung tin) để tra được vì sao một tin không hiện thông báo.
+    tracing::info!(
+        "[notify] tin đến: hiện={} (bật={}, cửa sổ đang mở trước mặt={}, tin của mình={}, hội thoại tắt báo={})",
+        req.is_some(),
+        cfg.notifications,
+        focused,
+        msg.mine,
+        msg.muted
+    );
     let Some(req) = req else { return };
     std::thread::spawn(move || show(&req));
 }
@@ -438,11 +447,50 @@ fn show(req: &NotificationRequest) {
 
 #[cfg(not(target_os = "linux"))]
 fn show(req: &NotificationRequest) {
-    let _ = notify_rust::Notification::new()
-        .appname("BaoLo")
-        .summary(&req.title)
-        .body(&req.body)
-        .show();
+    let mut n = notify_rust::Notification::new();
+    n.appname("BaoLo").summary(&req.title).body(&req.body);
+    #[cfg(target_os = "windows")]
+    n.app_id(ensure_windows_app_id());
+    if let Err(e) = n.show() {
+        tracing::warn!("[notify] không hiện được thông báo hệ thống: {e:?}");
+    }
+}
+
+/// Định danh ứng dụng (AUMID) để Windows hiện thông báo dưới tên và logo BaoLo. Thiếu nó,
+/// thông báo đi dưới danh nghĩa "Windows PowerShell" và dễ bị ẩn hoặc tắt.
+#[cfg(target_os = "windows")]
+const WINDOWS_APP_ID: &str = "io.baolo.BaoLo";
+
+/// Đăng ký AUMID ở `HKCU\Software\Classes\AppUserModelId` (phạm vi người dùng, không cần UAC),
+/// đúng 1 lần mỗi lần chạy. Chạy trên luồng nền của thông báo nên không chặn UI.
+#[cfg(target_os = "windows")]
+fn ensure_windows_app_id() -> &'static str {
+    use std::os::windows::process::CommandExt as _;
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let key = format!(r"HKCU\Software\Classes\AppUserModelId\{WINDOWS_APP_ID}");
+        let reg_add = |name: &str, value: &str| {
+            let _ = std::process::Command::new("reg")
+                .creation_flags(CREATE_NO_WINDOW)
+                .args(["add", &key, "/v", name, "/t", "REG_SZ", "/d", value, "/f"])
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+        };
+        reg_add("DisplayName", "BaoLo");
+        if let Ok(dir) = zalo_app::default_data_dir() {
+            let icon = dir.join("baolo-icon.png");
+            if !icon.is_file() {
+                let _ = std::fs::write(&icon, include_bytes!("../../assets/baolo.png"));
+            }
+            if icon.is_file() {
+                reg_add("IconUri", &icon.to_string_lossy());
+            }
+        }
+    });
+    WINDOWS_APP_ID
 }
 
 /// Đưa `system-event open-thread` thẳng vào event pump (bỏ qua raise window)
@@ -545,11 +593,13 @@ pub fn notify_incoming_call(call_id: String, caller: String, video: bool, is_gro
                 "Mở cửa sổ cuộc gọi nổi để nghe máy hoặc từ chối.",
                 "Open the floating call window to answer or decline.",
             );
-            let _ = notify_rust::Notification::new()
-                .appname("BaoLo")
-                .summary(&title)
-                .body(body)
-                .show();
+            let mut n = notify_rust::Notification::new();
+            n.appname("BaoLo").summary(&title).body(body);
+            #[cfg(target_os = "windows")]
+            n.app_id(ensure_windows_app_id());
+            if let Err(e) = n.show() {
+                tracing::warn!("[notify] không hiện được thông báo cuộc gọi đến: {e:?}");
+            }
         });
     }
 }

@@ -1019,6 +1019,40 @@ impl Render for ProfileModalView {
                                             .child(icon(IconKind::PieChart, 13.5, fg))
                                             .child(t(lang, "Dung lượng", "Storage"))
                                     })
+                                    .child({
+                                        let fg = if pal.is_dark {
+                                            crate::ui::theme::hex(0x34d399)
+                                        } else {
+                                            crate::ui::theme::hex(0x047857)
+                                        };
+                                        let on_main = zalo_app::core::active_profile().is_none();
+                                        div()
+                                            .id("profile-open-other-account")
+                                            .px(px(11.0))
+                                            .py(px(7.0))
+                                            .rounded(px(9.0))
+                                            .bg(hexa(0x10b981, if pal.is_dark { 0.14 } else { 0.08 }))
+                                            .border_1()
+                                            .border_color(hexa(0x10b981, 0.26))
+                                            .flex()
+                                            .items_center()
+                                            .gap(px(6.0))
+                                            .text_size(px(12.5))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(fg)
+                                            .cursor_pointer()
+                                            .hover(move |s| s.bg(hexa(0x10b981, if pal.is_dark { 0.22 } else { 0.15 })))
+                                            .on_click(move |_, _, cx| {
+                                                cx.stop_propagation();
+                                                crate::app::open_other_profile();
+                                            })
+                                            .child(icon(IconKind::UserPlus, 13.5, fg))
+                                            .child(if on_main {
+                                                t(lang, "Mở tài khoản 2", "Open account 2")
+                                            } else {
+                                                t(lang, "Mở tài khoản chính", "Open main account")
+                                            })
+                                    })
                                     .child(
                                         div()
                                             .id("profile-open-settings")

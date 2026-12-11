@@ -163,7 +163,8 @@ impl Default for ShellSettings {
             autostart: false,
             auto_check_updates: true,
             cap_60fps: false,
-            sound: true,
+            // Mặc định im lặng: chỉ hiện popup thông báo. Bật lại ở Thiết lập → Âm thanh.
+            sound: false,
             noti_sound: String::new(),
             ringtone: String::new(),
             hide_typing: false,
@@ -775,7 +776,7 @@ mod tests {
         });
         let merged = base.merged_with_patch(&patch);
         assert!(!merged.notifications);
-        assert!(merged.sound); // vẫn default vì patch sai kiểu
+        assert_eq!(merged.sound, base.sound); // giữ nguyên giá trị cũ vì patch sai kiểu
         assert!(merged.minimize_to_tray);
         assert_eq!(merged.noti_sound, "passwd.mp3"); // file_name basename
                                                      // hmm: "../..etc" → basename "passwd.mp3", ký tự hợp lệ → giữ
@@ -912,9 +913,9 @@ mod tests {
         // thiếu dùng default (serde(default) trên struct).
         let v: ShellSettings = serde_json::from_str("{}").unwrap();
         assert_eq!(v, ShellSettings::default());
-        assert!(v.notifications && v.minimize_to_tray && v.sound);
-        let v2: ShellSettings = serde_json::from_str(r#"{"sound": false}"#).unwrap();
-        assert!(!v2.sound);
+        assert!(v.notifications && v.minimize_to_tray && !v.sound);
+        let v2: ShellSettings = serde_json::from_str(r#"{"sound": true}"#).unwrap();
+        assert!(v2.sound);
         assert!(v2.notifications && v2.minimize_to_tray);
         // Kiểu sai → serde từ chối cả file → load_shell_settings (bọc .ok())
         // rơi về default, không panic: đúng đường của file settings hỏng.

@@ -484,3 +484,21 @@ pub fn reveal_in_folder(path: &str) {
 pub fn is_openable_local(path: &str) -> bool {
     !path.trim().is_empty() && Path::new(path.trim()).exists()
 }
+
+/// Mở thêm một cửa sổ BaoLo cho hồ sơ còn lại (tài khoản 2 ↔ tài khoản chính). Mỗi hồ sơ là một
+/// tiến trình riêng với dữ liệu và khoá bảo mật riêng (xem `zalo_app::core::active_profile`).
+pub fn open_other_profile() {
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let mut cmd = std::process::Command::new(exe);
+    if zalo_app::core::active_profile().is_none() {
+        cmd.args(["--profile", "2"]);
+    }
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    if let Err(e) = cmd.spawn() {
+        tracing::warn!("[profile] không mở được cửa sổ tài khoản khác: {e}");
+    }
+}

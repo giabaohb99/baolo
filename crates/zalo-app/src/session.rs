@@ -1,6 +1,6 @@
 //! Quản lý phiên đăng nhập, xác thực mã QR và lưu trữ khoá phiên qua OS Keyring.
 //!
-//! - Secret Service: service `me.zalo.lite.unofficial`, user `session`.
+//! - Secret Service: service `core::keyring_service()` (`me.zalo.lite.unofficial`, thêm `-2`/`-3` cho hồ sơ phụ), user `session`.
 //! - Fallback plaintext `session.json` chỉ khi keyring không dùng được (có cảnh báo).
 //! - Không log `secret_key`/cookie.
 
@@ -16,8 +16,6 @@ use zalo_core::qr::{self, HttpClient};
 
 use crate::core::AppCore;
 
-#[cfg(not(test))]
-const KEYRING_SERVICE: &str = "me.zalo.lite.unofficial";
 #[cfg(not(test))]
 const KEYRING_USER: &str = "session";
 const SESSION_FILE: &str = "session.json";
@@ -49,7 +47,7 @@ pub fn session_path(data_dir: &Path) -> PathBuf {
 
 #[cfg(not(test))]
 fn keyring_entry() -> Result<keyring::Entry, keyring::Error> {
-    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER)
+    keyring::Entry::new(&crate::core::keyring_service(), KEYRING_USER)
 }
 
 /// Đọc secret bản cũ (`user="session"`) từ keyring để migrate mượt sang `master_key_v1`.
