@@ -7,7 +7,7 @@ members = [
 
 [package]
 name = "baolo"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 description = "BaoLo - native desktop client for Zalo"
 license = "GPL-3.0-only"
